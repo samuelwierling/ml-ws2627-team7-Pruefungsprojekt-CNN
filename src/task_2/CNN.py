@@ -91,7 +91,8 @@ if __name__ == "__main__":
     print("Epoch durations:", time_callback.epoch_times)
 
     # Nach CNN.fit ausführen
-    with open("./out/training_history.csv", "w", newline="", encoding="utf-8") as csv_file:
+
+    with open("./out/task_2_history.csv","w", newline="", encoding="utf-8") as csv_file:
         writer = csv.writer(csv_file)
         writer.writerow([
             "Epoche",
@@ -103,7 +104,7 @@ if __name__ == "__main__":
         for epoch in range(len(history.history["accuracy"])):
             writer.writerow([
                 epoch + 1,
-                history.history["accuracy"][epoch],
-                history.history["val_accuracy"][epoch],
-                time_callback.epoch_times[epoch]
+                f'{history.history["accuracy"][epoch]:.4f}',
+                f'{history.history["val_accuracy"][epoch]:.4f}',
+                f'{time_callback.epoch_times[epoch]:.4f}'
             ])
