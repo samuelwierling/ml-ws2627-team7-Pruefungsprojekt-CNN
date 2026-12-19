@@ -1,3 +1,4 @@
+import csv
 import keras
 import matplotlib.pyplot as plt
 from sklearn.model_selection import train_test_split
@@ -30,10 +31,12 @@ class EpochTimeCallback(keras.callbacks.Callback):
 
     def on_epoch_end(self, epoch, logs=None):
         duration = time.perf_counter() - self.start_time
+        self.epoch_times.append(duration)
 
-        if epoch > 0:
-            self.epoch_times.append(duration)
-            print(f"Epoche {epoch + 1}: {duration:.2f} s")
+
+# Callback initialisieren und in fit übergeben
+time_callback = EpochTimeCallback()
+time_callback.epoch_times = []
 
 if __name__ == "__main__":
     keras.utils.set_random_seed(SEED)
@@ -71,22 +74,36 @@ if __name__ == "__main__":
     ])
 
     CNN.compile(optimizer="adam", loss="sparse_categorical_crossentropy", metrics=["accuracy"])
-    
-    print("X_train:", X_train.shape)
-    print("y_train:", y_train.shape)
 
-    print("X_val:", X_val.shape)
-    print("y_val:", y_val.shape)
-
-    print("X_test:", X_test.shape)
-    print("y_test:", y_test.shape)
-
-    # where do I put the seed?
-    time_callback = EpochTimeCallback()
-    history = CNN.fit(X_train, y_train, validation_data=(X_val, y_val),epochs=5,callbacks=[time_callback], batch_size=64)
+    history = CNN.fit(
+        X_train,
+        y_train,
+        validation_data=(X_val, y_val),
+        epochs=5,
+        callbacks=[time_callback],
+        batch_size=64
+    )
 
     test_loss, test_accuracy = CNN.evaluate(X_test,y_test)
 
     print(f"\nTest Accuracy: {test_accuracy:.4f}")
     print("\nHistory keys:", history.history.keys())
     print("Epoch durations:", time_callback.epoch_times)
+
+    # Nach CNN.fit ausführen
+    with open("./out/training_history.csv", "w", newline="", encoding="utf-8") as csv_file:
+        writer = csv.writer(csv_file)
+        writer.writerow([
+            "Epoche",
+            "Trainings-Accuracy",
+            "Validierungs-Accuracy",
+            "Dauer (s)"
+        ])
+
+        for epoch in range(len(history.history["accuracy"])):
+            writer.writerow([
+                epoch + 1,
+                history.history["accuracy"][epoch],
+                history.history["val_accuracy"][epoch],
+                time_callback.epoch_times[epoch]
+            ])
