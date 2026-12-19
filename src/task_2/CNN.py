@@ -1,4 +1,5 @@
 import csv
+import os
 import keras
 import matplotlib.pyplot as plt
 from sklearn.model_selection import train_test_split
@@ -6,7 +7,7 @@ import time
 
 SEED = 7 # Teamnr.
 
-def show_one_example_per_digit():
+def write_one_example_per_digit():
     figure, axes = plt.subplots(2, 5, figsize=(10, 4))
 
     for digit, axis in zip(range(10), axes.flat):
@@ -15,9 +16,10 @@ def show_one_example_per_digit():
         axis.set_title(str(digit))
         axis.axis("off")
 
-    figure.suptitle("Ein Beispielbild pro Ziffer")
     figure.tight_layout()
-    plt.show()
+    os.makedirs("./out", exist_ok=True)
+    figure.savefig("./out/one_example_per_digit.png", dpi=150, bbox_inches="tight")
+    plt.close(figure)
 
 
 class EpochTimeCallback(keras.callbacks.Callback):
@@ -43,8 +45,8 @@ if __name__ == "__main__":
 
     # load data
     (X_train, y_train), (X_test, y_test) = keras.datasets.mnist.load_data()
-    # show_one_example_per_digit()
-    
+    write_one_example_per_digit()
+
     # normalize data
     X_train = X_train.astype("float32") / 255.0
     X_test = X_test.astype("float32") / 255.0
