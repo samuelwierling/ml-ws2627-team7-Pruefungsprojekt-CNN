@@ -3,3 +3,4 @@ __pycache__/
 .venv/
 src/task_2/out/
 
+out/
