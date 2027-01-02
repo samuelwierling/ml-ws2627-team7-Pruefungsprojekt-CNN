@@ -1,5 +1,6 @@
 import matplotlib.pyplot as plt
 import os
+import numpy as np
 
 names = [
     "airplane",
@@ -30,3 +31,20 @@ def write_one_example_per_image(data_bundle):
     os.makedirs("./out", exist_ok=True)
     figure.savefig("./out/one_example_per_image.png", dpi=150, bbox_inches="tight")
     plt.close(figure)
+
+def write_class_distribution(data_bundle):
+    labels = ["Training", "Validierung", "Test"]
+    colors = ["skyblue", "orange", "lightgreen"]
+    bottom = np.zeros(10)
+    plt.figure(figsize=(10, 4))
+
+    for (_, y), label, color in zip(data_bundle, labels, colors):
+        counts = np.bincount(y[:, 0])
+        bars = plt.bar(names, counts, bottom=bottom, label=label, color=color)
+        plt.bar_label(bars, label_type="center")
+        bottom += counts
+
+    plt.ylabel("Anzahl Bilder")
+    plt.figlegend(loc="upper center", ncols=3)
+    plt.savefig("./out/class_distribution.png", dpi=150, bbox_inches="tight")
+    plt.close()

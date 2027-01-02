@@ -45,6 +45,7 @@ def main():
         # visualize some stuff
         print("Dummy visualize")
         task_3.write_one_example_per_image(data_bundle)
+        task_3.write_class_distribution(data_bundle)
         task_5.write_curves(cnn_spec.history_path)
         task_6.write_results(seed)
         task_6.write_curves()
